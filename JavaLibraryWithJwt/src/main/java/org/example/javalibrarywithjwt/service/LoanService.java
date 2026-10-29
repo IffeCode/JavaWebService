@@ -1,7 +1,10 @@
 package org.example.javalibrarywithjwt.service;
 
 import jakarta.transaction.Transactional;
+import org.example.javalibrarywithjwt.model.Book;
+import org.example.javalibrarywithjwt.model.BorrowRequest;
 import org.example.javalibrarywithjwt.model.Loan;
+import org.example.javalibrarywithjwt.model.User;
 import org.example.javalibrarywithjwt.repository.BookRepository;
 import org.example.javalibrarywithjwt.repository.LoanRepository;
 import org.springframework.http.HttpStatus;
@@ -9,6 +12,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -32,6 +36,24 @@ public class LoanService {
                 .orElseThrow(()-> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Loan not found!")
                 );
+    }
+
+    //Användare skall kunna låna en bok
+    public Loan borrowBook(User user, BorrowRequest borrowrequest){
+
+        Book book = bookRepository.findById(borrowrequest.getBookId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Book not found!"));
+        Loan loan = new Loan();
+        loan.setUser(user);
+        loan.setBook(book);
+        loan.setLoanDate(LocalDate.now());
+        loan.setDueDate(borrowrequest.getDueDate());
+        loan.setReturnDate(null);
+
+        return loanRepository.save(loan);
+
     }
 
 
